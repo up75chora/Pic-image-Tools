@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FreeVPN · 15 countries</title>
+  <!-- Font Awesome 6 (free) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(145deg, #0b1120 0%, #19233c 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 1.5rem;
+    }
+
+    .vpn-card {
+      max-width: 1100px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-radius: 3.5rem;
+      padding: 2.5rem 2rem;
+      box-shadow: 0 30px 50px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: all 0.2s;
+    }
+
+    /* header */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2.8rem;
+    }
+
+    .logo-area {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .logo-icon {
+      background: #2a7de1;
+      width: 48px;
+      height: 48px;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      color: white;
+      box-shadow: 0 10px 20px -8px #1a4f9e;
+    }
+
+    .logo-text {
+      font-size: 1.9rem;
+      font-weight: 700;
+      background: linear-gradient(to right, #f0f4ff, #b8d0ff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      letter-spacing: -0.5px;
+    }
+
+    .badge-free {
+      background: rgba(46, 204, 113, 0.2);
+      backdrop-filter: blur(4px);
+      padding: 0.5rem 1.4rem;
+      border-radius: 60px;
+      border: 1px solid rgba(46, 204, 113, 0.3);
+      color: #9bffb0;
+      font-weight: 600;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      letter-spacing: 0.3px;
+    }
+
+    .badge-free i {
+      font-size: 0.9rem;
+      color: #2ecc71;
+    }
+
+    /* connection panel */
+    .connection-panel {
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 2.5rem;
+      padding: 2rem 2.2rem;
+      margin-bottom: 2.8rem;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5rem;
+    }
+
+    .status-block {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .status-indicator {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      display: inline-block;
+      transition: 0.25s;
+    }
+
+    .dot.disconnected {
+      background: #e74c3c;
+      box-shadow: 0 0 12px #e74c3c80;
+    }
+
+    .dot.connected {
+      background: #2ecc71;
+      box-shadow: 0 0 18px #2ecc71b0;
+    }
+
+    .status-text {
+      color: #d6e4ff;
+      font-weight: 500;
+      font-size: 1.2rem;
+      letter-spacing: 0.3px;
+    }
+
+    .country-badge {
+      background: rgba(255, 255, 255, 0.06);
+      padding: 0.5rem 1.5rem;
+      border-radius: 40px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: white;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .country-badge i {
+      color: #f1c40f;
+    }
+
+    .btn-primary {
+      background: linear-gradient(145deg, #2a7de1, #1e5bbf);
+      border: none;
+      padding: 0.9rem 2.6rem;
+      border-radius: 60px;
+      font-weight: 700;
+      font-size: 1.2rem;
+      color: white;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 12px 24px -8px #0f2f66;
+      border: 1px solid #528beb;
+      letter-spacing: 0.3px;
+    }
+
+    .btn-primary:hover {
+      transform: scale(1.02);
+      background: linear-gradient(145deg, #3a8bf5, #2569d0);
+      box-shadow: 0 16px 32px -8px #1a3f7a;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 0.8rem 1.8rem;
+      border-radius: 60px;
+      color: #c6d9ff;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 0.2s;
+      backdrop-filter: blur(4px);
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: white;
+    }
+
+    /* country grid */
+    .section-title {
+      color: #b3cbf5;
+      font-weight: 400;
+      letter-spacing: 1px;
+      font-size: 1rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .section-title i {
+      color: #f1c40f;
+    }
+
+    .country-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 0.9rem;
+    }
+
+    .country-item {
+      background: rgba(255, 255, 255, 0.03);
+      backdrop-filter: blur(2px);
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      border-radius: 2rem;
+      padding: 0.9rem 0.5rem 0.9rem 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+      color: #cfdefa;
+      font-weight: 500;
+      font-size: 0.95rem;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+
+    .country-item i {
+      font-size: 1.3rem;
+      width: 26px;
+      text-align: center;
+    }
+
+    .country-item:hover {
+      background: rgba(42, 125, 225, 0.15);
+      border-color: #2a7de166;
+      transform: translateY(-2px);
+      color: white;
+      box-shadow: 0 10px 18px -10px #0a1a3a;
+    }
+
+    .country-item.active {
+      background: rgba(42, 125, 225, 0.25);
+      border: 1px solid #2a7de1;
+      color: white;
+      box-shadow: 0 0 18px #1f5fcb40;
+    }
+
+    .country-item .check-mark {
+      margin-left: auto;
+      color: #2ecc71;
+      font-size: 0.9rem;
+      opacity: 0;
+      transition: 0.2s;
+    }
+
+    .country-item.active .check-mark {
+      opacity: 1;
+    }
+
+    .footer-note {
+      margin-top: 2.2rem;
+      font-size: 0.8rem;
+      color: #6680b0;
+      text-align: center;
+      border-top: 1px solid rgba(255,255,255,0.04);
+      padding-top: 1.5rem;
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .footer-note span i {
+      margin-right: 6px;
+      color: #4a7ec7;
+    }
+
+    @media (max-width: 700px) {
+      .vpn-card { padding: 1.8rem 1.2rem; }
+      .connection-panel { flex-direction: column; align-items: stretch; }
+      .status-block { flex-wrap: wrap; }
+      .country-grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+      .btn-primary { justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+  <div class="vpn-card">
+
+    <!-- Header -->
+    <div class="header">
+      <div class="logo-area">
+        <div class="logo-icon"><i class="fas fa-globe-americas"></i></div>
+        <span class="logo-text">FreeVPN</span>
+      </div>
+      <div class="badge-free">
+        <i class="fas fa-check-circle"></i> 15 countries · free
+      </div>
+    </div>
+
+    <!-- Connection panel -->
+    <div class="connection-panel">
+      <div class="status-block">
+        <div class="status-indicator">
+          <span class="dot disconnected" id="statusDot"></span>
+          <span class="status-text" id="statusText">Disconnected</span>
+        </div>
+        <div class="country-badge" id="currentCountryDisplay">
+          <i class="fas fa-map-pin"></i> <span id="currentCountryName">—</span>
+        </div>
+      </div>
+      <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+        <button class="btn-primary" id="connectBtn"><i class="fas fa-power-off"></i> Connect</button>
+        <button class="btn-secondary" id="switchBtn"><i class="fas fa-sync-alt"></i> Switch</button>
+      </div>
+    </div>
+
+    <!-- Country list -->
+    <div class="section-title">
+      <i class="fas fa-flag"></i> SELECT COUNTRY · click to switch
+    </div>
+    <div class="country-grid" id="countryGrid"></div>
+
+    <div class="footer-note">
+      <span><i class="fas fa-shield-alt"></i> 15 server locations</span>
+      <span><i class="fas fa-arrow-right"></i> free & unlimited</span>
+      <span><i class="fas fa-bolt"></i> switch anytime</span>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      // ---------- 15 countries dataset ----------
+      const COUNTRIES = [
+        { code: 'US', name: 'United States', flag: '🇺🇸' },
+        { code: 'GB', name: 'United Kingdom', flag: '🇬🇧' },
+        { code: 'DE', name: 'Germany', flag: '🇩🇪' },
+        { code: 'FR', name: 'France', flag: '🇫🇷' },
+        { code: 'IT', name: 'Italy', flag: '🇮🇹' },
+        { code: 'ES', name: 'Spain', flag: '🇪🇸' },
+        { code: 'PT', name: 'Portugal', flag: '🇵🇹' },
+        { code: 'NL', name: 'Netherlands', flag: '🇳🇱' },
+        { code: 'SE', name: 'Sweden', flag: '🇸🇪' },
+        { code: 'NO', name: 'Norway', flag: '🇳🇴' },
+        { code: 'JP', name: 'Japan', flag: '🇯🇵' },
+        { code: 'IN', name: 'India', flag: '🇮🇳' },
+        { code: 'BR', name: 'Brazil', flag: '🇧🇷' },
+        { code: 'AU', name: 'Australia', flag: '🇦🇺' },
+        { code: 'CA', name: 'Canada', flag: '🇨🇦' }
+      ];
+
+      // ---------- state ----------
+      let isConnected = false;
+      let currentCountry = COUNTRIES[0]; // default: US
+
+      // DOM refs
+      const dot = document.getElementById('statusDot');
+      const statusText = document.getElementById('statusText');
+      const currentCountryName = document.getElementById('currentCountryName');
+      const countryGrid = document.getElementById('countryGrid');
+      const connectBtn = document.getElementById('connectBtn');
+      const switchBtn = document.getElementById('switchBtn');
+
+      // ---------- render country grid ----------
+      function renderCountries() {
+        countryGrid.innerHTML = '';
+        COUNTRIES.forEach((country, index) => {
+          const div = document.createElement('div');
+          div.className = 'country-item';
+          if (country.code === currentCountry.code) {
+            div.classList.add('active');
+          }
+          // flag + name
+          div.innerHTML = `
+            <span>${country.flag}</span>
+            <span>${country.name}</span>
+            <span class="check-mark"><i class="fas fa-check-circle"></i></span>
+          `;
+          // click → switch to this country (if connected, keep connected)
+          div.addEventListener('click', () => {
+            // if already active, do nothing
+            if (currentCountry.code === country.code) return;
+            // update current country
+            currentCountry = country;
+            // update UI
+            updateUI();
+            // if connected, we keep the connection (just switch server)
+            // but we show a small simulation: dot stays connected, country changes
+            if (isConnected) {
+              // we keep connected, but we can show a "switched" message in console/logic
+              // but we want to reflect the new country in the badge and grid
+              // already done in updateUI
+              // Optional: visual feedback
+              const badge = document.getElementById('currentCountryDisplay');
+              badge.style.transition = '0.15s';
+              badge.style.transform = 'scale(0.96)';
+              setTimeout(() => { badge.style.transform = 'scale(1)'; }, 150);
+            }
+          });
+          countryGrid.appendChild(div);
+        });
+      }
+
+      // ---------- update UI (country badge, active class, current country name) ----------
+      function updateUI() {
+        // update badge
+        currentCountryName.textContent = `${currentCountry.flag} ${currentCountry.name}`;
+        // update active class in grid
+        document.querySelectorAll('.country-item').forEach((item, idx) => {
+          const country = COUNTRIES[idx];
+          if (country.code === currentCountry.code) {
+            item.classList.add('active');
+          } else {
+            item.classList.remove('active');
+          }
+        });
+        // update connection dot/text (keep in sync)
+        if (isConnected) {
+          dot.className = 'dot connected';
+          statusText.textContent = 'Connected';
+        } else {
+          dot.className = 'dot disconnected';
+          statusText.textContent = 'Disconnected';
+        }
+        // update connect button text
+        connectBtn.innerHTML = isConnected ? 
+          '<i class="fas fa-power-off"></i> Disconnect' : 
+          '<i class="fas fa-power-off"></i> Connect';
+      }
+
+      // ---------- connect / disconnect ----------
+      function toggleConnection() {
+        isConnected = !isConnected;
+        updateUI();
+        // additional feedback
+        if (isConnected) {
+          // connected: show a small notification style via badge flash
+          const badge = document.getElementById('currentCountryDisplay');
+          badge.style.transition = '0.15s';
+          badge.style.background = 'rgba(46, 204, 113, 0.15)';
+          badge.style.borderColor = '#2ecc7180';
+          setTimeout(() => {
+            badge.style.background = 'rgba(255, 255, 255, 0.06)';
+            badge.style.borderColor = 'rgba(255, 255, 255, 0.1)';
+          }, 500);
+        } else {
+          // disconnected
+          const badge = document.getElementById('currentCountryDisplay');
+          badge.style.transition = '0.15s';
+          badge.style.background = 'rgba(231, 76, 60, 0.1)';
+          badge.style.borderColor = '#e74c3c60';
+          setTimeout(() => {
+            badge.style.background = 'rgba(255, 255, 255, 0.06)';
+            badge.style.borderColor = 'rgba(255, 255, 255, 0.1)';
+          }, 400);
+        }
+      }
+
+      // ---------- switch to random country (smart switch) ----------
+      function switchToRandomCountry() {
+        // pick a random country different from current
+        let randomCountry;
+        let attempts = 0;
+        do {
+          const randomIndex = Math.floor(Math.random() * COUNTRIES.length);
+          randomCountry = COUNTRIES[randomIndex];
+          attempts++;
+        } while (randomCountry.code === currentCountry.code && attempts < 20);
+        
+        // if still same (only one country? but we have 15) just pick first different
+        if (randomCountry.code === currentCountry.code) {
+          // fallback: pick first country that is not current
+          for (let c of COUNTRIES) {
+            if (c.code !== currentCountry.code) {
+              randomCountry = c;
+              break;
+            }
+          }
+        }
+        currentCountry = randomCountry;
+        updateUI();
+        // if connected, keep connected (just switch server)
+        if (isConnected) {
+          // extra visual feedback on switch
+          const badge = document.getElementById('currentCountryDisplay');
+          badge.style.transition = '0.1s';
+          badge.style.background = 'rgba(241, 196, 15, 0.15)';
+          badge.style.borderColor = '#f1c40f80';
+          setTimeout(() => {
+            badge.style.background = 'rgba(255, 255, 255, 0.06)';
+            badge.style.borderColor = 'rgba(255, 255, 255, 0.1)';
+          }, 400);
+        }
+      }
+
+      // ---------- event listeners ----------
+      connectBtn.addEventListener('click', toggleConnection);
+
+      switchBtn.addEventListener('click', function() {
+        // switch country (random) 
+        switchToRandomCountry();
+        // if not connected, we still switch the selected country (standby)
+        // but we want to show the new country
+        // if connected, it will simulate switching server
+        if (isConnected) {
+          // already handled in switchToRandomCountry, but we can add a small "switched" message
+          statusText.textContent = 'Switched ✓';
+          setTimeout(() => {
+            if (isConnected) statusText.textContent = 'Connected';
+            else statusText.textContent = 'Disconnected';
+          }, 600);
+        }
+      });
+
+      // ---------- init ----------
+      function init() {
+        // default: disconnected, country US
+        isConnected = false;
+        currentCountry = COUNTRIES[0];
+        renderCountries();
+        updateUI();
+        // set initial badge
+        currentCountryName.textContent = `${currentCountry.flag} ${currentCountry.name}`;
+      }
+
+      init();
+
+      // extra: if user clicks on country item, we already handle above. 
+      // Also keep in sync with switch button.
+    })();
+  </script>
+</body>
+</html>
